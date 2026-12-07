@@ -130,6 +130,20 @@ export const TRACKS: Track[] = [
     whyILoveIt: 'The radiant, tear-tinged anthem of Your Lie in April. Celebrates the fleeting beauty of youth, color, and music that lingers long after spring has passed.',
     vibes: ['Your Lie in April', 'Goose house', 'Spring Sakura', 'Radiant OST'],
   },
+  {
+    id: 'kalyani',
+    title: 'Kalyani',
+    artist: 'ARJN, KDS, FIFTY4, RONN & Shreya Ghoshal',
+    genre: 'Malayalam-Hindi Fusion / Indie Vibes',
+    album: 'Kalyani (Feat. Shreya Ghoshal)',
+    year: '2026',
+    durationFormatted: '04:47',
+    audioSrc: '/audio/kalyani-arjn-shreya-ghoshal.mp3',
+    accentColor: 'border-[#D4A338]/40 text-[#D4A338]',
+    quote: '"Karimizhiyulla kalavani karkoonthalu kandappo kannonnu odakki... Kya fitoor, door raha kyun jaaye na, tu daakhil dil mein ho main gayi teri Kalyani..."',
+    whyILoveIt: 'A mesmerizing Malayalam-Hindi fusion bridging rhythmic Malayali groove with Shreya Ghoshal’s silky Hindi verses. Built for late-night drives and effortless replay.',
+    vibes: ['Malayalam-Hindi Fusion', 'Shreya Ghoshal', 'ARJN & KDS', 'Late Night Drive'],
+  },
 ];
 
 export function VinylLounge() {
@@ -143,11 +157,23 @@ export function VinylLounge() {
   const [freqBars, setFreqBars] = useState<number[]>([14, 12, 16, 15, 12, 18, 14, 16, 12, 15, 14, 12, 15, 12, 14]);
 
   const scrubberRef = useRef<HTMLDivElement>(null);
+  const currentTrackIndexRef = useRef(currentTrackIndex);
+  const isLoopingRef = useRef(isLooping);
   const track = TRACKS[currentTrackIndex];
   const gothamSoundtrack = useGothamSoundtrack();
 
+  useEffect(() => {
+    currentTrackIndexRef.current = currentTrackIndex;
+  }, [currentTrackIndex]);
+
+  useEffect(() => {
+    isLoopingRef.current = isLooping;
+  }, [isLooping]);
+
   const handleSelectTrack = async (idx: number) => {
     setCurrentTrackIndex(idx);
+    setCurrentTime(0);
+    setDuration(0);
     const selected = TRACKS[idx];
     if (gothamSoundtrack?.isPlaying) {
       gothamSoundtrack.pause();
@@ -180,11 +206,12 @@ export function VinylLounge() {
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
     const handleEnded = () => {
-      if (isLooping) {
+      if (isLoopingRef.current) {
         audio.currentTime = 0;
         audio.play().catch(() => {});
       } else {
-        handleNext();
+        const nextIdx = (currentTrackIndexRef.current + 1) % TRACKS.length;
+        handleSelectTrack(nextIdx);
       }
     };
 
@@ -288,7 +315,7 @@ export function VinylLounge() {
             </span>
           </h3>
           <p className="text-sm text-[#8B95A5] mt-2 max-w-2xl leading-relaxed">
-            Listen to my real hand-picked favorites in high fidelity: spiritual serenity in <span className="text-[#D4A338] font-medium">Muhammad Nabina</span>, Zain Zohaib&apos;s intense Sufi OST <span className="text-[#D4A338] font-medium">Oh Sahib</span>, Afusic&apos;s viral indie groove <span className="text-[#E2E8F0] font-medium">Pal Pal</span>, Jass Manak&apos;s <span className="text-[#D4A338] font-medium">Tera Mera Viah</span>, and Ustad Nusrat Fateh Ali Khan&apos;s timeless classics <span className="text-[#D4A338] font-medium">Sanso Ki Mala Pe</span> and <span className="text-[#8E9BAE] font-medium">Apne Kandhon Pe</span>.
+            Listen to my real hand-picked favorites in high fidelity: spiritual serenity in <span className="text-[#D4A338] font-medium">Muhammad Nabina</span>, Zain Zohaib&apos;s intense Sufi OST <span className="text-[#D4A338] font-medium">Oh Sahib</span>, Afusic&apos;s viral indie groove <span className="text-[#E2E8F0] font-medium">Pal Pal</span>, Jass Manak&apos;s <span className="text-[#D4A338] font-medium">Tera Mera Viah</span>, Ustad Nusrat Fateh Ali Khan&apos;s classics <span className="text-[#D4A338] font-medium">Sanso Ki Mala Pe</span> &amp; <span className="text-[#8E9BAE] font-medium">Apne Kandhon Pe</span>, <span className="text-[#D4A338] font-medium">Hikaru Nara</span>, and <span className="text-[#D4A338] font-medium">Kalyani</span>.
           </p>
         </div>
 
@@ -512,7 +539,7 @@ export function VinylLounge() {
             </div>
           </div>
 
-          {/* Track Selection Pills (6 Tracks Responsive Grid) */}
+          {/* Track Selection Pills (8 Tracks Responsive Grid) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {TRACKS.map((t, idx) => (
               <button
@@ -526,7 +553,7 @@ export function VinylLounge() {
                 }`}
               >
                 <div className="text-[10px] font-mono uppercase text-[#D4A338] flex items-center justify-between">
-                  <span>Track 0{idx + 1}</span>
+                  <span>Track {String(idx + 1).padStart(2, '0')}</span>
                   {currentTrackIndex === idx && isPlaying && (
                     <span className="w-2 h-2 rounded-full bg-[#D4A338] animate-ping" />
                   )}
